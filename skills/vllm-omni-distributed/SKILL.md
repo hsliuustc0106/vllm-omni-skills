@@ -146,6 +146,10 @@ vllm serve Wan-AI/Wan2.2-T2V-A14B-Diffusers --omni \
 
 This accelerates video/image generation by parallelizing the diffusion computation.
 
+## Text-Encoder Tensor Parallelism
+
+Diffusion pipelines can shard their text encoder independently of the DiT via `parallel_config.text_encoder_tp_size` (wired into MAGI-2's Qwen3.5 encoder). Every rank holds a shard and encodes in lockstep, so the output rank no longer stages its DiT shard out to make room for the encoder. For GQA encoders whose KV heads are fewer than the TP size, whole KV heads are replicated per rank (the TP size must divide `num_key_value_heads`).
+
 ## Configuration Examples
 
 ### Small model, single GPU

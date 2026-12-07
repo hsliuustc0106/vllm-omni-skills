@@ -90,6 +90,10 @@ outputs[0].request_output[0].video.save("city_night.mp4")
 | `num_frames` | Number of output frames | Model-dependent |
 | `fps` | Frames per second | 8-24 |
 
+## Video Encoding Backend
+
+By default, video output is encoded with PyAV. Set `extra_params.video_encoder_backend: "ffmpeg"` to encode non-streaming VAE output with the `ffmpeg` executable instead (requires `ffmpeg` on `PATH`). Streaming responses always use PyAV fragmented MP4, regardless of this setting.
+
 ## Performance Considerations
 
 Video generation is significantly more compute-intensive than image generation:

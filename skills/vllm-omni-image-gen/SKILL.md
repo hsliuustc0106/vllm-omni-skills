@@ -132,9 +132,13 @@ vllm serve <model> --omni --cpu-offload-gb 10
 
 **HunyuanImage3 KV reuse broken under sequence parallel**: Fixed in #3546. `ar_kv_reuse_len` is now propagated through the DiT forward pass.
 
+**HunyuanImage3.0 image-edit reference drift across restarts**: Fixed in #11277. The VAE now defaults to `additional_config.vae_cudnn_benchmark: false`, disabling timing-based cuDNN algorithm selection in the NVIDIA VAE ResnetBlocks. Opt in with `additional_config.vae_cudnn_benchmark: true` on the diffusion stage for performance-oriented serving (may select different algorithms between fresh services and change BF16 rounding).
+
 **Diffusers backend crash on models without `model_index.json`**: Fixed in #3644. Non-diffusers-format models now emit a warning instead of crashing.
 
 **GLM-Image filepath errors**: Fixed in #1609. Models with `model_subdir` or `tokenizer_subdir` now resolve paths correctly.
+
+**GLM-Image 256px text-to-image spatial priors**: Fixed in #11628. At low resolution the preview tokens are used directly when they already match the DiT patch grid, preserving spatial priors instead of repeating coarser target IDs.
 
 **BAGEL think mode for text2text/img2text**: BAGEL now supports reasoning/thinking mode for text-to-text and image-to-text modalities via `--think` flag. Injects `VLM_THINK_SYSTEM_PROMPT` to enable chain-of-thought output. Fixed in #2503.
 

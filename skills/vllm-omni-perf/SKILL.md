@@ -116,6 +116,18 @@ python -m vllm_omni.benchmarks.benchmark_serving \
   --port 8091
 ```
 
+### Startup Benchmark
+
+Measure cold and warm pipeline startup time with the `startup` subcommand:
+
+```bash
+vllm bench startup --omni --model Qwen/Qwen3-Omni-30B-A3B-Instruct \
+  --num-iters-cold 1 --num-iters-warm 3 \
+  --output-json startup.json
+```
+
+Omni reports total startup time only (no per-phase compile metrics). `--deploy-config` overrides the model-specific deploy config. For a remote `--model`, an untimed eager init pre-downloads all artifacts before timing; set `HF_HUB_OFFLINE=1` to skip when the repo is already cached.
+
 ### Measuring Latency
 
 Time a single request:

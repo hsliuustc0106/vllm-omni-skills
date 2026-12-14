@@ -26,6 +26,7 @@ Diffusion models benefit from multi-thread weight loading (enabled by default), 
 | `/v1/images/edits` | POST | Image editing |
 | `/v1/audio/speech` | POST | Text-to-speech (wav/mp3) |
 | `/v1/audio/voice/upload` | POST | Upload custom voice for cloning |
+| `/v1/live/sessions` | WS | OpenAI Live full-duplex speech sessions |
 | /v1/images/edits | POST | Image editing |
 | /v1/videos/generations | POST | Video generation (async poll) |
 | `/health` | GET | Server health check |
@@ -114,6 +115,8 @@ for chunk in response:
 
 ## Multi-modal Input
 
+Streaming chat completions with `tool_choice="required"` now stream tool calls correctly (previously errored with `extract_required_tool_call_streaming() got an unexpected keyword argument 'previous_text'`), finishing with `finish_reason="tool_calls"`. Fixed in #10670.
+
 Send images/audio as input to omni-modality models:
 
 ```python
@@ -133,6 +136,14 @@ response = client.chat.completions.create(
     }],
 )
 ```
+
+## Realtime & Live Sessions
+
+Full-duplex speech models expose an OpenAI-Live-compatible WebSocket endpoint `/v1/live/sessions` (MiniCPM-o 4.5 via `--deploy-config vllm_omni/deploy/minicpmo_4_5_live.yaml`, PersonaPlex via `personaplex_live.yaml`). It is enabled by a `live_session_config` block in the deploy config (keys `session_lifetime_s`, `max_sessions`, `max_input_backlog_s`) and requires a single API-server process (`--api-server-count 1`). Audio is raw `audio/pcm` (16000/24000 Hz), `audio/pcmu`, or `audio/pcma`; server events include `session.output_audio.delta` and `session.output_transcript.delta`.
+
+Realtime conversation sessions accept `audio.input.transcription` in `session.update` to transcribe committed input audio, streaming `conversation.item.input_audio_transcription.delta` / `.completed` / `.failed` events.
+
+Add `--enable-execution-summary` to log one `[OmniExecution]` JSON line per finished diffusion/video request (resolved schedule + runtime config) for benchmark evidence.
 
 ## Error Handling
 

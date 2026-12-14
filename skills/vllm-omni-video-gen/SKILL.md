@@ -19,8 +19,12 @@ vLLM-Omni supports video generation through diffusion transformer models, primar
 | NextStep-1.1 | `stepfun-ai/NextStep-1.1` | Text-to-video | 24 GB |
 | Helios-Distilled | `naver-ai/Helios-Distilled` | Text-to-video | 24 GB |
 | daVinci-MagiHuman | `SII-GAIR/daVinci-MagiHuman-Base-1080p` | Image-to-video + audio | 24 GB |
+| Kyutai AURA-1.3B | `kyutai/AURA-1.3B` | Speech-driven talking-head video | experimental |
+| Vidu S3 | `GensPI/Vidu-S3` | Avatar + Editing (Mini/Pro variants) | experimental |
 
 daVinci-MagiHuman is an image-to-video model that also generates audio (44100 Hz, 25 fps). Use `--enable-diffusion-pipeline-profiler` to get per-stage timing (`stage_durations`) and peak memory (`peak_memory_mb`) in video responses (async poll JSON or sync HTTP headers).
+
+Kyutai AURA-1.3B is a speech-driven streaming talking-head model (4-step causal student of Wan2.1-T2V-1.3B): `vllm serve kyutai/AURA-1.3B --omni`, then `POST /v1/videos/sync` with a portrait `input_reference` and base64 `audio_reference`. Weights are CC BY-NC 4.0 (non-commercial). Vidu S3 is a new Avatar (audio-driven talking-head) + Editing family selected at runtime via `model_config["model_variant"]` (`avatar-mini`/`avatar-pro`/`editing-mini`/`editing-pro`); offline uses `Omni(model="GensPI/Vidu-S3", model_config={"model_variant": "editing-mini"})`, and realtime streaming over `/v1/realtime/video` uses `vidu_s3_mini_realtime.yaml` / `vidu_s3_pro_realtime.yaml`. Mini is dense INT8; Pro is W4A8 MoE requiring TP4.
 
 ## Quick Start: Text-to-Video
 

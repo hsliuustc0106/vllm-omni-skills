@@ -25,8 +25,13 @@ vLLM-Omni supports text-to-speech (TTS), text-to-audio (sound effects, music), a
 | OmniVoice | `nvidia/OmniVoice` | TTS + voice cloning (HiggsAudioV2) | 8 GB |
 | VoxCPM2 | `openbmb/VoxCPM2` | TTS (native AR, 30+ languages) | 8 GB |
 | Stable-Audio-Open | `stabilityai/stable-audio-open-1.0` | Text-to-audio (music/effects) | 8 GB |
+| Miso TTS | `MisoLabs/MisoTTS` | TTS (multi-speaker) | experimental |
+| ACE-Music-V1-Flash | `ACE-Music/ACE-Music-V1-Flash` | Text-to-music (48 kHz stereo) | 96 GB |
+| Magenta RealTime 3 | `google/magenta-realtime-3` | Duplex music accompaniment | 96 GB |
 
 OmniVoice supports voice cloning via `ref_audio` + `ref_text` (requires transformers>=5.3). VoxCPM2 is a 2B tokenizer-free native AR TTS model producing 48kHz audio in 30+ languages (requires `pip install voxcpm`).
+
+Miso TTS is a multi-speaker two-stage model (Llama 3.2 8B talker + Mimi codec) with async-chunk streaming (`vllm serve MisoLabs/MisoTTS --omni`); select the speaker with `voice` ("0"–"9"). ACE-Music-V1-Flash generates full songs (48 kHz stereo) via `instructions` (style caption) + `input` (lyrics or `[Instrumental]`); use `ace_music_flash_2gpu.yaml` on a 96 GB-class GPU. Magenta RealTime 3 is a full-duplex music-accompaniment model served over `WS /v1/realtime?duplex=1` (48 kHz stereo, requires FP32).
 
 ## Model Architectures
 
@@ -169,6 +174,8 @@ For batch mode (no streaming), use `qwen3_tts_batch.yaml`.
 Fish Speech uses `fish_speech_s2_pro.yaml` with similar knobs. Its DAC codec outputs at 44.1 kHz (vs Qwen3-TTS's 24 kHz).
 
 Note: CosyVoice3 does not support async_chunk streaming yet - use `cosyvoice3.yaml` (batch mode only).
+
+Qwen3-TTS CustomVoice supports streamed text input plus a `text_lead` integer parameter (WebSocket `model_input_mode="incremental"`, or offline via `additional_information["text_lead"]`). `text_lead` places the first `k` text tokens before the codec BOS and is valid only for `task_type="CustomVoice"` with streaming enabled; invalid usage surfaces as `TextLeadError` (HTTP 400/500).
 
 ## Streaming Audio
 

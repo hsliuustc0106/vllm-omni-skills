@@ -25,8 +25,12 @@ vLLM-Omni supports text-to-speech (TTS), text-to-audio (sound effects, music), a
 | OmniVoice | `nvidia/OmniVoice` | TTS + voice cloning (HiggsAudioV2) | 8 GB |
 | VoxCPM2 | `openbmb/VoxCPM2` | TTS (native AR, 30+ languages) | 8 GB |
 | Stable-Audio-Open | `stabilityai/stable-audio-open-1.0` | Text-to-audio (music/effects) | 8 GB |
+| Fish Audio Realtime1-Mini | `fishaudio/realtime1-mini-thinker` | Full-duplex speech-to-speech (multi-stage) | experimental |
+| LongCat-AudioDiT2-AR-2.5B | `meituan-longcat/LongCat-AudioDiT2-AR-2.5B` | Block-AR TTS + voice cloning | experimental |
 
 OmniVoice supports voice cloning via `ref_audio` + `ref_text` (requires transformers>=5.3). VoxCPM2 is a 2B tokenizer-free native AR TTS model producing 48kHz audio in 30+ languages (requires `pip install voxcpm`).
+
+Fish Audio Realtime1-Mini is a full-duplex speech-to-speech pipeline (not single-model TTS): a 35B-A3B Qwen3.5 MoE thinker (`fishaudio/realtime1-mini-thinker`) + an ATD turn-controller sidecar (`fishaudio/realtime1-mini-atd`) + a talker (default `fishaudio/s2-pro`, optional `fishaudio/drama-3` or Qwen3-TTS) + a Fish DAC vocoder. Served over `/v1/realtime?duplex=1`; gated checkpoints require `HF_TOKEN`. Default `fish_realtime_duplex_s2_pro.yaml` runs on 2× 96 GB (or 1× B200 180 GB); `fish_realtime_duplex_drama3.yaml` needs 3× 96 GB. LongCat-AudioDiT2-AR-2.5B is a block-AR TTS model (24 kHz) with voice cloning via `ref_audio` + `ref_text`, Ascend A3 NPU only (eager FP32, no CUDA support).
 
 ## Model Architectures
 
@@ -203,6 +207,8 @@ For a step-by-step guide on integrating a new TTS model into vLLM-Omni, see the 
 **Fish Speech voice cloning latency**: Uploaded voices via `/v1/audio/voice/upload` now auto-cache DAC-encoded reference audio. First request encodes the reference; subsequent requests reuse the cached codes for faster TTFP. Fixed in #2609.
 
 **Event loop blocking under concurrent TTS**: Blocking tokenizer operations (`_build_voxtral_prompt`, `_build_fish_speech_prompt`) now run in a shared `ThreadPoolExecutor(max_workers=1)`. This prevents `/health` latency spikes under concurrent load. Fixed in #2511.
+
+**Qwen3-TTS streaming update rejected (speaker-cache fields)**: A plain streaming update (without `meta.replace_streaming_prompt`) that sets `x_vector_only_mode` or `voice_created_at` in `model_intermediate_buffer` now raises a `ValueError` instead of silently corrupting the stored speaker-cache voice. Pass those keys via `replace_streaming_prompt` with a usable reference in the same buffer. Fixed in #11562.
 
 ## References
 

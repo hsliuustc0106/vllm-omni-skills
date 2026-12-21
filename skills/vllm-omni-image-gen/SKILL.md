@@ -25,8 +25,11 @@ vLLM-Omni supports text-to-image generation and image editing through diffusion 
 | SD 3.5 Medium | `stabilityai/stable-diffusion-3.5-medium` | Text-to-image | 12 GB |
 | OmniGen2 | `OmniGen2/OmniGen2` | Text-to-image | 24 GB |
 | HunyuanImage3.0 | `tencent/HunyuanImage-3.0` | Text-to-image + editing | 40 GB |
+| FLUX.3 Image Klein | `black-forest-labs/flux-3-image-klein` | Text-to-image | experimental |
 
 Dreamid-Omni from ByteDance and FLUX.2-dev with cache_dit support are available. FLUX.2-klein supports plain string prompts (no dict wrapper needed).
+
+FLUX.3 is a distinct family from FLUX.1/FLUX.2 (checkpoint `black-forest-labs/flux-3-image-klein`). It supports multiple images per prompt via `num_outputs_per_prompt` (uses consecutive seeds `seed, seed+1, ...`; rejects multiple `generator`s). Online MXFP8 quantization is available via `{"quantization": "mxfp8"}` on Blackwell/Rubin SM100/103/107/120 (validated on RTX 5090); on some datacenter parts (B100/B300A/GB200) MXFP8 can be higher-latency than BF16.
 
 ## Quick Start: Offline Generation
 
